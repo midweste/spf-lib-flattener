@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>thecleanbedroom/renovate-runner:preset"
+  ],
+  "packageRules": [
+    {
+      "description": "2026-12-28: phpunit/phpunit 13 needs PHP 8.4, we support 8.3. Lift when the minimum PHP version goes up",
+      "matchPackageNames": [
+        "phpunit/phpunit"
+      ],
+      "allowedVersions": "<13"
+    }
+  ]
+}

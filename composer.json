@@ -40,5 +40,10 @@
     "phpunit/phpunit": "^12.5",
     "phpstan/phpstan": "^2.4",
     "squizlabs/php_codesniffer": "^4.0"
+  },
+  "config": {
+    "platform": {
+      "php": "8.3.0"
+    }
   }
 }
