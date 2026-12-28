@@ -1,7 +1,7 @@
 name: spfflatten
 recipe: lamp
 config:
-  php: 8.1
+  php: "8.3"
   via: apache
   webroot: web
   database: mysql:8.0.34

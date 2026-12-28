@@ -75,7 +75,7 @@
     "git.ignoreLimitWarning": true,
     "intelephense.completion.maxItems": 500,
     "intelephense.environment.documentRoot": "web/index.php",
-    "intelephense.environment.phpVersion": "8.1.18",
+    "intelephense.environment.phpVersion": "8.3.0",
     "intelephense.files.exclude": [
       "**/.git/**",
       "**/.svn/**",

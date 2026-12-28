@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e2336e48d745d4e66be8dec2d4726e10",
+    "content-hash": "062ab9a16b8b13914a6b326bc7002221",
     "packages": [
         {
             "name": "mlocati/idna",
@@ -1704,7 +1704,9 @@
     "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": {},
+    "platform": {
+        "php": ">=8.3"
+    },
     "platform-dev": {},
     "plugin-api-version": "2.9.0"
 }
