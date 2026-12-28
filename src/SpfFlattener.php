@@ -180,8 +180,7 @@ class SpfFlattener
 
     public function getAddresses(): array
     {
-        $ips = $this->flattener->flattenMechanisms();
-        return $ips;
+        return $this->flattener->toFlatArray()['mechanisms'];
     }
 
     public function toFlatRecord(bool $includesOnly = true): Record

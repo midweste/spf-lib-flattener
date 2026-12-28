@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SpfLibFlattener\Tests;
+
+use PHPUnit\Framework\TestCase;
+use SpfLibFlattener\SpfFlattener;
+
+require_once __DIR__ . '/fake-dns.php';
+
+class RecordFlattenerTest extends TestCase
+{
+    protected function tearDown(): void
+    {
+        FakeDns::$spf = [];
+    }
+
+    private function flatten(string $spf, array $dns = []): string
+    {
+        FakeDns::$spf = $dns;
+        return SpfFlattener::createFromText('own.test', $spf)->toFlatString();
+    }
+
+    /** @dataProvider includedTerms */
+    public function testIncludedTermsKeepTheirOwnDomain(string $included, string $expected): void
+    {
+        $this->assertSame(
+            "v=spf1 $expected -all",
+            $this->flatten('v=spf1 include:sender.test -all', ['sender.test' => "v=spf1 $included -all"])
+        );
+    }
+
+    public function includedTerms(): array
+    {
+        return [
+            'a and mx' => ['a mx', 'a:sender.test mx:sender.test'],
+            'network sizes' => ['a/24 mx/24//64', 'a:sender.test/24 mx:sender.test/24//64'],
+            'domain already given' => ['a:mail.test/28 mx:mail.test', 'a:mail.test/28 mx:mail.test'],
+            'addresses' => ['ip4:1.2.3.4 ip6:2001:db8::1', 'ip4:1.2.3.4 ip6:2001:db8::1'],
+            'domain macro' => ['exists:%{i}._spf.%{d}', 'exists:%{i}._spf.sender.test'],
+        ];
+    }
+
+    public function testNestedIncludeUsesTheInnermostDomain(): void
+    {
+        $this->assertSame('v=spf1 a:inner.test mx:outer.test -all', $this->flatten('v=spf1 include:outer.test -all', [
+            'outer.test' => 'v=spf1 include:inner.test mx -all',
+            'inner.test' => 'v=spf1 a -all',
+        ]));
+    }
+
+    public function testRedirectTermsUseTheRedirectDomain(): void
+    {
+        $this->assertSame(
+            'v=spf1 mx:sender.test -all',
+            $this->flatten('v=spf1 redirect=sender.test', ['sender.test' => 'v=spf1 mx -all'])
+        );
+    }
+
+    public function testRedirectInsideAnIncludeIsFollowed(): void
+    {
+        $this->assertSame(
+            'v=spf1 ip4:9.9.9.9 mx:target.test ip4:1.1.1.1 -all',
+            $this->flatten('v=spf1 include:sender.test ip4:1.1.1.1 -all', [
+                'sender.test' => 'v=spf1 redirect=target.test',
+                'target.test' => 'v=spf1 ip4:9.9.9.9 mx ~all',
+            ])
+        );
+    }
+
+    public function testTermsNextToARedirectAreKept(): void
+    {
+        $dns = [
+            'sender.test' => 'v=spf1 a ip4:2.2.2.2 redirect=target.test',
+            'target.test' => 'v=spf1 ip4:9.9.9.9 ~all',
+        ];
+
+        $this->assertSame(
+            'v=spf1 a:sender.test ip4:2.2.2.2 ip4:9.9.9.9 -all',
+            $this->flatten('v=spf1 include:sender.test -all', $dns)
+        );
+        $this->assertSame(
+            'v=spf1 ip4:3.3.3.3 ip4:9.9.9.9 ~all',
+            $this->flatten('v=spf1 ip4:3.3.3.3 redirect=target.test', $dns)
+        );
+    }
+
+    public function testOwnTermsStayUnchanged(): void
+    {
+        $this->assertSame('v=spf1 a mx/24 ip4:1.2.3.4 -all', $this->flatten('v=spf1 a mx/24 ip4:1.2.3.4 -all'));
+    }
+}

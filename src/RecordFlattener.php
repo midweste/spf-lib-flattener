@@ -112,8 +112,19 @@ class RecordFlattener implements JsonSerializable
 
     protected function flattenInclude(IncludeMechanism $mechanism): array
     {
-        $spf = new SpfFlattener((string) $mechanism->getDomainSpec());
-        return $spf->getAddresses();
+        $domain = (string) $mechanism->getDomainSpec();
+        $spf = new SpfFlattener($domain);
+        return $this->bindToDomain($spf->getAddresses(), $domain);
+    }
+
+    /**
+     * Terms such as "a", "mx/24" or "exists:%{d}" mean the domain that published them, so that domain
+     * has to be written out before they are moved into the record of another domain
+     */
+    private function bindToDomain(array $terms, string $domain): array
+    {
+        $terms = preg_replace('/^([+?~-]?(?:a|mx|ptr))(?=\/|$)/i', '$1:' . $domain, $terms);
+        return str_ireplace('%{d}', $domain, $terms);
     }
 
     protected function flattenPtr(PtrMechanism $mechanism): array
@@ -228,11 +239,16 @@ class RecordFlattener implements JsonSerializable
      */
     public function toFlatArray(): array
     {
-        // check for redirect, short circuit if found
+        // a redirect adds the terms of its target after our own, and the target decides on "all"
         $redirect = $this->getRedirect();
         if ($redirect !== '') {
             $flattener = new SpfFlattener($redirect);
-            return $flattener->toFlatArray();
+            $spf = $flattener->toFlatArray();
+            $spf['mechanisms'] = array_unique(array_merge(
+                $this->flattenMechanisms(),
+                $this->bindToDomain($spf['mechanisms'], $redirect)
+            ));
+            return $spf;
         }
 
         // process mechanisms

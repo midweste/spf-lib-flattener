@@ -1,6 +1,8 @@
 # SPF (Sender Policy Framework) Flattening/Splitting Library
 
-# No tests yet - Use at your own risk!
+# Use at your own risk!
+
+Run the tests with `composer test`. They send no DNS queries.
 
 Extension of the wonderful SPF-LIB library by mlocati (https://github.com/mlocati/spf-lib)
 
