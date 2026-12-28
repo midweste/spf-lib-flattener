@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SpfLibFlattener;
 
-use SPFLib\Decoder;
 use SPFLib\Record;
 use SPFLib\Term\Mechanism;
 use SPFLib\Term\Mechanism\AllMechanism;
@@ -13,8 +12,7 @@ use SPFLib\Term\Mechanism\Ip6Mechanism;
 
 class RecordSplitter
 {
-    protected $spf;
-    protected $record;
+    protected Record $record;
 
     public function __construct(Record $record)
     {
@@ -23,9 +21,7 @@ class RecordSplitter
 
     public static function createFromTxt(string $txtRecord): self
     {
-        $decoder = new Decoder();
-        $record = $decoder->getRecordFromTXT($txtRecord);
-        return new self($record);
+        return new self(RecordParser::parse($txtRecord));
     }
 
     protected function parse(): array
@@ -54,19 +50,6 @@ class RecordSplitter
         return $parts;
     }
 
-    protected function validateSpf(string $spf): void
-    {
-        $record = (new \SPFLib\Decoder())->getRecordFromTXT($spf);
-        $issues = (new \SPFLib\SemanticValidator())->validate($record);
-        if (!empty($issues)) {
-            $errors = [];
-            foreach ($issues as $issue) {
-                $errors[] = (string) $issue;
-            }
-            throw new \Exception(implode(', ', $errors));
-        }
-    }
-
     protected function chunk(array $ips, int $characterLimit = 2048): array
     {
         if (empty($ips)) {
@@ -88,9 +71,7 @@ class RecordSplitter
             $length += $ipLength;
         }
 
-        if (!empty($chunk)) {
-            $chunks[] = $chunk;
-        }
+        $chunks[] = $chunk;
         return $chunks;
     }
 
@@ -123,7 +104,7 @@ class RecordSplitter
 
         // validate all
         foreach ($records as $txt) {
-            $this->validateSpf($txt);
+            RecordParser::parse($txt);
             $txtLength = strlen($txt);
             if ($txtLength > $characterLimit) {
                 throw new \Exception(sprintf('SPF record length: %d - %s exceeds character limit %d', $txtLength, $txt, $characterLimit));

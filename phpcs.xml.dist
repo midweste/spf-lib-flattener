@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="spf-lib-flattener">
+    <file>src</file>
+    <file>tests</file>
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <rule ref="PSR12">
+        <!-- PSR-12 only recommends 120 characters; messages and test data are easier to read on one line -->
+        <exclude name="Generic.Files.LineLength"/>
+    </rule>
+</ruleset>

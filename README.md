@@ -88,6 +88,16 @@ foreach ($split as $name => $r) {
 }
 ```
 
+## Development
+
+```bash
+composer lint      # code style, PSR-12; vendor/bin/phpcbf fixes most findings
+composer analyse   # static analysis
+composer test
+```
+
+GitHub runs the same checks on every pull request and every push to `main`.
+
 ## Do you want to really say thank you?
 
 You can offer the original author that did all the heavy lifting (mlocati) a [monthly coffee](https://github.com/sponsors/mlocati) or a [one-time coffee](https://paypal.me/mlocati) :wink:

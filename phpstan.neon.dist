@@ -1,0 +1,7 @@
+parameters:
+    level: 8
+    paths:
+        - src
+    ignoreErrors:
+        # settings, api data and log contexts are plain arrays, checked where they are read
+        - identifier: missingType.iterableValue

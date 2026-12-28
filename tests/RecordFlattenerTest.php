@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace SpfLibFlattener\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SpfLibFlattener\SpfFlattener;
-
-require_once __DIR__ . '/fake-dns.php';
 
 class RecordFlattenerTest extends TestCase
 {
@@ -22,7 +21,7 @@ class RecordFlattenerTest extends TestCase
         return SpfFlattener::createFromText('own.test', $spf)->toFlatString();
     }
 
-    /** @dataProvider includedTerms */
+    #[DataProvider('includedTerms')]
     public function testIncludedTermsKeepTheirOwnDomain(string $included, string $expected): void
     {
         $this->assertSame(
@@ -31,7 +30,7 @@ class RecordFlattenerTest extends TestCase
         );
     }
 
-    public function includedTerms(): array
+    public static function includedTerms(): array
     {
         return [
             'a and mx' => ['a mx', 'a:sender.test mx:sender.test'],
@@ -86,7 +85,7 @@ class RecordFlattenerTest extends TestCase
         );
     }
 
-    /** @dataProvider includesThatCannotBeFlattened */
+    #[DataProvider('includesThatCannotBeFlattened')]
     public function testIncludeIsKeptWhenItsTermsWouldChangeMeaning(string $include, string $included): void
     {
         $this->assertSame(
@@ -95,7 +94,7 @@ class RecordFlattenerTest extends TestCase
         );
     }
 
-    public function includesThatCannotBeFlattened(): array
+    public static function includesThatCannotBeFlattened(): array
     {
         return [
             'neutral include' => ['?include:sender.test', 'v=spf1 ip4:9.9.9.9 -all'],
@@ -114,7 +113,7 @@ class RecordFlattenerTest extends TestCase
         );
     }
 
-    /** @dataProvider loops */
+    #[DataProvider('loops')]
     public function testLoopIsReported(string $first, string $second): void
     {
         $this->expectException(\RuntimeException::class);
@@ -123,7 +122,7 @@ class RecordFlattenerTest extends TestCase
         $this->flatten('v=spf1 include:a.test -all', ['a.test' => $first, 'b.test' => $second]);
     }
 
-    public function loops(): array
+    public static function loops(): array
     {
         return [
             'include' => ['v=spf1 include:b.test -all', 'v=spf1 include:A.test -all'],

@@ -20,11 +20,11 @@ use SPFLib\Term\Modifier\RedirectModifier;
 
 class RecordFlattener implements JsonSerializable
 {
-    protected $domain;
-    protected $record;
-    protected $includesOnly = true;
+    protected string $domain;
+    protected Record $record;
+    protected bool $includesOnly = true;
     /** @var string[] domains whose records led to this one */
-    private $parents;
+    private array $parents;
 
     public function __construct(string $domain, Record $record, array $parents = [])
     {
@@ -90,7 +90,7 @@ class RecordFlattener implements JsonSerializable
                     continue;
                 }
                 $mxHostname = $record['target'];
-                $aRecords = dns_get_record($mxHostname, DNS_A | DNS_AAAA);
+                $aRecords = dns_get_record($mxHostname, DNS_A | DNS_AAAA) ?: [];
                 foreach ($aRecords as $aRecord) {
                     if (isset($aRecord['ip'])) {
                         $ipAddress = $aRecord['ip'];
@@ -158,14 +158,15 @@ class RecordFlattener implements JsonSerializable
     {
         $hostname = $this->domain;
         $validHostnames = [];
-        $ptrRecords = dns_get_record($hostname, DNS_PTR);
+        $ptrRecords = dns_get_record($hostname, DNS_PTR) ?: [];
 
         foreach ($ptrRecords as $ptrRecord) {
             $ptrHostname = $ptrRecord['target'];
-            $aRecords = dns_get_record($ptrHostname, DNS_A | DNS_AAAA);
+            $aRecords = dns_get_record($ptrHostname, DNS_A | DNS_AAAA) ?: [];
 
             foreach ($aRecords as $record) {
-                if ((isset($record['ip']) && $record['ip'] === $hostname) ||
+                if (
+                    (isset($record['ip']) && $record['ip'] === $hostname) ||
                     (isset($record['ipv6']) && $record['ipv6'] === $hostname)
                 ) {
                     $validHostnames[] = $ptrHostname;
@@ -307,15 +308,7 @@ class RecordFlattener implements JsonSerializable
         $spf = implode(' ', $flatParts);
 
         // validate
-        $record = (new \SPFLib\Decoder())->getRecordFromTXT($spf);
-        $issues = (new \SPFLib\SemanticValidator())->validate($record);
-        if (!empty($issues)) {
-            $errors = [];
-            foreach ($issues as $issue) {
-                $errors[] = (string) $issue;
-            }
-            throw new \RuntimeException(sprintf('Invalid SPF record: %s', implode(', ', $errors)));
-        }
+        RecordParser::parse($spf);
         return $spf;
     }
 

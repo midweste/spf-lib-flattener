@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   check:
-    name: Validate · Test · Audit
+    name: Validate · Lint · Analyse · Test · Audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,5 +30,7 @@ jobs:
 
       - run: composer validate
       - run: composer install --no-interaction --no-progress
-      - run: vendor/bin/phpunit
+      - run: composer lint
+      - run: composer analyse -- --no-progress
+      - run: composer test
       - run: composer audit --locked

@@ -17,11 +17,11 @@ use SPFLib\Record;
 
 class SpfFlattener
 {
-    protected $decoder;
-    protected $domain;
-    protected $record;
-    protected $spf;
-    protected $flattener;
+    protected Decoder $decoder;
+    protected string $domain;
+    protected Record $record;
+    protected string $spf;
+    protected RecordFlattener $flattener;
 
     /**
      * Constructor to initialize the SPF record for a domain.
@@ -151,19 +151,7 @@ class SpfFlattener
 
     public function validateSpf(string $spfRecord): void
     {
-        try {
-            $record = $this->decoder->getRecordFromTXT($spfRecord);
-            $issues = (new \SPFLib\SemanticValidator())->validate($record);
-            if (!empty($issues)) {
-                $errors = [];
-                foreach ($issues as $issue) {
-                    $errors[] = (string) $issue;
-                }
-                throw new \RuntimeException(sprintf('Invalid SPF record: %s', implode(', ', $errors)));
-            }
-        } catch (\Throwable $e) {
-            throw new \RuntimeException($e->getMessage());
-        }
+        RecordParser::parse($spfRecord);
     }
 
     /**
@@ -174,9 +162,8 @@ class SpfFlattener
      */
     public function setSpfRecord(string $record): self
     {
-        $this->validateSpf($record);
+        $this->record = RecordParser::parse($record);
         $this->spf = $record;
-        $this->record = $this->decoder->getRecordFromTXT($record);
         return $this;
     }
 
@@ -187,7 +174,7 @@ class SpfFlattener
 
     public function toFlatRecord(bool $includesOnly = true): Record
     {
-        return $this->decoder->getRecordFromTXT($this->toFlatString($includesOnly));
+        return RecordParser::parse($this->toFlatString($includesOnly));
     }
 
     public function toFlatArray(bool $includesOnly = true): array
