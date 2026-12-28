@@ -23,9 +23,12 @@ class RecordFlattener implements JsonSerializable
     protected $domain;
     protected $record;
     protected $includesOnly = true;
+    /** @var string[] domains whose records led to this one */
+    private $parents;
 
-    public function __construct(string $domain, Record $record)
+    public function __construct(string $domain, Record $record, array $parents = [])
     {
+        $this->parents = $parents;
         $this->domain = $domain;
         $this->record = $record;
     }
@@ -112,9 +115,33 @@ class RecordFlattener implements JsonSerializable
 
     protected function flattenInclude(IncludeMechanism $mechanism): array
     {
+        if ($mechanism->getQualifier() !== IncludeMechanism::QUALIFIER_PASS) {
+            return [(string) $mechanism];
+        }
         $domain = (string) $mechanism->getDomainSpec();
-        $spf = new SpfFlattener($domain);
-        return $this->bindToDomain($spf->getAddresses(), $domain);
+        $terms = array_values($this->fetch($domain)->getAddresses());
+
+        // an include matches only what passes in its own record, so other terms can be dropped,
+        // unless they come before a passing term and take addresses out of it
+        $passing = array_values(array_filter($terms, function (string $term): bool {
+            return strpos('?~-', $term[0]) === false;
+        }));
+        if ($passing !== array_slice($terms, 0, count($passing))) {
+            return [(string) $mechanism];
+        }
+        return $this->bindToDomain($passing, $domain);
+    }
+
+    /**
+     * Get the flattener for the record of an included or redirected domain
+     */
+    private function fetch(string $domain): SpfFlattener
+    {
+        $path = array_merge($this->parents, [strtolower($domain)]);
+        if (count(array_unique($path)) < count($path)) {
+            throw new \RuntimeException('SPF loop: ' . implode(' > ', $path));
+        }
+        return new SpfFlattener($domain, '', $path);
     }
 
     /**
@@ -242,8 +269,7 @@ class RecordFlattener implements JsonSerializable
         // a redirect adds the terms of its target after our own, and the target decides on "all"
         $redirect = $this->getRedirect();
         if ($redirect !== '') {
-            $flattener = new SpfFlattener($redirect);
-            $spf = $flattener->toFlatArray();
+            $spf = $this->fetch($redirect)->toFlatArray();
             $spf['mechanisms'] = array_unique(array_merge(
                 $this->flattenMechanisms(),
                 $this->bindToDomain($spf['mechanisms'], $redirect)

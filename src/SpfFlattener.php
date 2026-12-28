@@ -25,8 +25,10 @@ class SpfFlattener
 
     /**
      * Constructor to initialize the SPF record for a domain.
+     *
+     * @param string[] $parents domains whose records led to this one, used to detect loops
      */
-    public function __construct(string $domain, string $spfRecord = '')
+    public function __construct(string $domain, string $spfRecord = '', array $parents = [])
     {
         $this->domain = $domain;
         $this->decoder = new Decoder();
@@ -55,7 +57,7 @@ class SpfFlattener
             $this->setSpfRecord((string) $domainSpf);
         }
 
-        $this->flattener = new RecordFlattener($domain, $this->record);
+        $this->flattener = new RecordFlattener($domain, $this->record, $parents);
     }
 
     /**

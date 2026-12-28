@@ -6,6 +6,7 @@ namespace SpfLibFlattener;
 
 use SPFLib\Decoder;
 use SPFLib\Record;
+use SPFLib\Term\Mechanism;
 use SPFLib\Term\Mechanism\AllMechanism;
 use SPFLib\Term\Mechanism\Ip4Mechanism;
 use SPFLib\Term\Mechanism\Ip6Mechanism;
@@ -37,10 +38,9 @@ class RecordSplitter
         ];
         foreach ($this->record->getTerms() as $term) {
             switch (true) {
-                case $term instanceof Ip4Mechanism:
-                    $parts['ips'] = array_merge($parts['ips'], [(string) $term]);
-                    break;
-                case $term instanceof Ip6Mechanism:
+                // an include only matches on "pass", so other addresses have to stay in the primary record
+                case ($term instanceof Ip4Mechanism || $term instanceof Ip6Mechanism)
+                    && $term->getQualifier() === Mechanism::QUALIFIER_PASS:
                     $parts['ips'] = array_merge($parts['ips'], [(string) $term]);
                     break;
                 case $term instanceof AllMechanism:

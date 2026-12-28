@@ -86,6 +86,63 @@ class RecordFlattenerTest extends TestCase
         );
     }
 
+    /** @dataProvider includesThatCannotBeFlattened */
+    public function testIncludeIsKeptWhenItsTermsWouldChangeMeaning(string $include, string $included): void
+    {
+        $this->assertSame(
+            "v=spf1 $include -all",
+            $this->flatten("v=spf1 $include -all", ['sender.test' => $included])
+        );
+    }
+
+    public function includesThatCannotBeFlattened(): array
+    {
+        return [
+            'neutral include' => ['?include:sender.test', 'v=spf1 ip4:9.9.9.9 -all'],
+            'softfail include' => ['~include:sender.test', 'v=spf1 ip4:9.9.9.9 -all'],
+            'address taken out of a later network' => ['include:sender.test', 'v=spf1 -ip4:8.8.8.8 ip4:8.8.8.0/24 -all'],
+        ];
+    }
+
+    public function testIncludedTermsThatDoNotPassAreDropped(): void
+    {
+        $this->assertSame(
+            'v=spf1 ip4:9.9.9.9 -all',
+            $this->flatten('v=spf1 include:sender.test -all', [
+                'sender.test' => 'v=spf1 ip4:9.9.9.9 ?ip4:8.8.8.8 ~mx -all',
+            ])
+        );
+    }
+
+    /** @dataProvider loops */
+    public function testLoopIsReported(string $first, string $second): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('SPF loop: a.test > b.test > a.test');
+
+        $this->flatten('v=spf1 include:a.test -all', ['a.test' => $first, 'b.test' => $second]);
+    }
+
+    public function loops(): array
+    {
+        return [
+            'include' => ['v=spf1 include:b.test -all', 'v=spf1 include:A.test -all'],
+            'redirect' => ['v=spf1 redirect=b.test', 'v=spf1 redirect=a.test'],
+        ];
+    }
+
+    public function testSameDomainMayBeIncludedTwice(): void
+    {
+        $this->assertSame('v=spf1 ip4:1.1.1.1 ip4:9.9.9.9 -all', $this->flatten(
+            'v=spf1 include:a.test include:b.test -all',
+            [
+                'a.test' => 'v=spf1 include:c.test ip4:9.9.9.9 -all',
+                'b.test' => 'v=spf1 include:c.test -all',
+                'c.test' => 'v=spf1 ip4:1.1.1.1 -all',
+            ]
+        ));
+    }
+
     public function testOwnTermsStayUnchanged(): void
     {
         $this->assertSame('v=spf1 a mx/24 ip4:1.2.3.4 -all', $this->flatten('v=spf1 a mx/24 ip4:1.2.3.4 -all'));
