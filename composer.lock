@@ -95,7 +95,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-12-10T15:06:40+00:00"
+            "time": "2024-12-10T15:06:40+00:00",
+            "published-time": "2024-12-10T15:10:01+00:00"
         },
         {
             "name": "mlocati/ip-lib",
@@ -166,20 +167,21 @@
                     "type": "other"
                 }
             ],
-            "time": "2025-02-04T17:30:58+00:00"
+            "time": "2025-02-04T17:30:58+00:00",
+            "published-time": "2025-02-04T17:32:00+00:00"
         },
         {
             "name": "mlocati/spf-lib",
-            "version": "3.2.0",
+            "version": "3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mlocati/spf-lib.git",
-                "reference": "73129185330adcf783c1cb8e43af6ebb1ef9c66b"
+                "reference": "21afb4297d4985a4c9aaedb7e60e843819ca7924"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mlocati/spf-lib/zipball/73129185330adcf783c1cb8e43af6ebb1ef9c66b",
-                "reference": "73129185330adcf783c1cb8e43af6ebb1ef9c66b",
+                "url": "https://api.github.com/repos/mlocati/spf-lib/zipball/21afb4297d4985a4c9aaedb7e60e843819ca7924",
+                "reference": "21afb4297d4985a4c9aaedb7e60e843819ca7924",
                 "shasum": ""
             },
             "require": {
@@ -234,7 +236,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2025-02-27T16:24:07+00:00"
+            "time": "2025-06-23T12:30:43+00:00",
+            "published-time": "2025-06-23T12:32:14+00:00"
         }
     ],
     "packages-dev": [
@@ -2046,5 +2049,5 @@
     "platform-overrides": {
         "php": "8.3.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
