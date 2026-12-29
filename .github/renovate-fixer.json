@@ -6,8 +6,6 @@
   "ciChecks": [
     "Validate · Lint · Analyse · Test · Audit"
   ],
-  "releaseAgeDays": 3,
-  "majorReleaseAgeDays": 7,
   "sensitivePackages": [],
   "steps": [
     {
