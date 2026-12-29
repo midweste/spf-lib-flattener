@@ -1,0 +1,38 @@
+{
+  "tools": {
+    "php": "8.3",
+    "composer": "2"
+  },
+  "ciChecks": [
+    "Validate · Lint · Analyse · Test · Audit"
+  ],
+  "releaseAgeDays": 3,
+  "majorReleaseAgeDays": 7,
+  "sensitivePackages": [],
+  "steps": [
+    {
+      "name": "Run composer validate",
+      "run": "composer validate"
+    },
+    {
+      "name": "Run composer install --no-interaction --no-progress",
+      "run": "composer install --no-interaction --no-progress"
+    },
+    {
+      "name": "Run composer lint",
+      "run": "composer lint"
+    },
+    {
+      "name": "Run composer analyse -- --no-progress",
+      "run": "composer analyse -- --no-progress"
+    },
+    {
+      "name": "Run composer test",
+      "run": "composer test"
+    },
+    {
+      "name": "Run composer audit --locked",
+      "run": "composer audit --locked"
+    }
+  ]
+}
