@@ -1,22 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "A merge deploys nothing: cloudflare-spf-flattener takes a new version of this library only from a tag",
   "extends": [
-    "local>thecleanbedroom/renovate-runner:preset"
+    "local>thecleanbedroom/renovate-runner:preset-fixer"
   ],
   "packageRules": [
-    {
-      "description": "Majors, and new minors below 1.0, merge by themselves once CI passes and the fixer has checked them: after 7 days, for early fix releases, and on weekday mornings. A merge deploys nothing: cloudflare-spf-flattener takes a new version of this library only from a tag",
-      "matchUpdateTypes": [
-        "major",
-        "minor"
-      ],
-      "matchIsBreaking": true,
-      "automerge": true,
-      "minimumReleaseAge": "7 days",
-      "schedule": [
-        "after 9am and before 12pm every weekday"
-      ]
-    },
     {
       "description": "2026-12-28: phpunit/phpunit 13 needs PHP 8.4, we support 8.3. Lift when the minimum PHP version goes up",
       "matchPackageNames": [
